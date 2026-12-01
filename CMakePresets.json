@@ -12,7 +12,7 @@
                 "SOURCE_DESTINATION": "${sourceDir}/../src",
                 "BUILD_DESTINATION": "${sourceDir}/../build",
                 "CMAKE_INSTALL_PREFIX": "${sourceDir}/../install",
-		"MC_RTC_SUPERBUILD_VERBOSE": "ON"
+		"MC_RTC_SUPERBUILD_VERBOSE": "OFF"
             }
         },
         {
