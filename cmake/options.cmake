@@ -8,6 +8,7 @@ include(CMakeDependentOption)
 option(BUILD_BENCHMARKS "Build benchmarks" OFF)
 option(INSTALL_SYSTEM_DEPENDENCIES "Install system dependencies" ON)
 option(WITH_LSSOL "Enable LSSOL support" OFF)
+option(WITH_PROXQP "Enable ProxQP (ProxSuite) support in TVM" OFF)
 # Default to ON on non-Apple Unix systems (such as Linux), and OFF elsewhere
 if(UNIX AND NOT APPLE)
   set(WITH_ROS_SUPPORT_DEFAULT ON)

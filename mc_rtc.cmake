@@ -190,14 +190,40 @@ else()
   set(tvm_EXTRA_DEPENDS)
 endif()
 
+if(WITH_PROXQP)
+  if(USE_MC_RTC_APT_MIRROR)
+    message(WARNING "ProxQP will not be used by mc-rtc if mc-rtc apt packages are used")
+  endif()
+  # Use an existing ProxSuite (e.g. robotpkg in /opt/openrobots, which Pinocchio-based
+  # projects may also use) to avoid having two versions of this header-only library
+  find_package(proxsuite QUIET)
+  if(proxsuite_FOUND)
+    message(STATUS "ProxQP: using ProxSuite ${proxsuite_VERSION} from ${proxsuite_DIR}")
+  else()
+    AddProject(
+      proxsuite
+      GITHUB Simple-Robotics/proxsuite
+      GIT_TAG v0.7.3
+      CMAKE_ARGS -DBUILD_WITH_VECTORIZATION_SUPPORT:BOOL=OFF
+                 -DBUILD_PYTHON_INTERFACE:BOOL=OFF -DBUILD_TESTING:BOOL=OFF
+                 -DBUILD_EXAMPLES:BOOL=OFF -DBUILD_BENCHMARK:BOOL=OFF
+                 -DBUILD_DOCUMENTATION:BOOL=OFF
+      SKIP_TEST
+    )
+    list(APPEND tvm_EXTRA_DEPENDS proxsuite)
+  endif()
+endif()
+
 AddProject(tvm
   GITHUB_PRIVATE bastien-muraccioli/tvm
-  GIT_TAG origin/master
+  # GIT_TAG origin/master
+  GIT_TAG origin/hierarchical-task-events
   DEPENDS eigen-qld eigen-quadprog lexls ${tvm_EXTRA_DEPENDS}
   CMAKE_ARGS -DTVM_WITH_QLD:BOOL=ON
              -DTVM_WITH_QUADPROG:BOOL=ON -DTVM_WITH_LEXLS:BOOL=ON
              -DTVM_WITH_ROBOT:BOOL=OFF -DTVM_THOROUGH_TESTING:BOOL=OFF
              -DTVM_WITH_LSSOL:BOOL=${WITH_LSSOL}
+             -DTVM_WITH_PROXQP:BOOL=${WITH_PROXQP}
   APT_PACKAGES libtvm-dev
 )
 
@@ -283,7 +309,8 @@ else()
 endif()
 AddProject(mc_rtc
   GITHUB_PRIVATE bastien-muraccioli/mc_rtc
-  GIT_TAG origin/master
+  # GIT_TAG origin/master
+  GIT_TAG origin/hierarchical-qp
   CMAKE_ARGS -DMC_LOG_UI_PYTHON_EXECUTABLE=${MC_LOG_UI_PYTHON_EXECUTABLE}
              ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS}
   DEPENDS ${mc_rtc_DEPENDS}
